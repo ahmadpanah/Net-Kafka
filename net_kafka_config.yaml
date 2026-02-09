@@ -1,0 +1,56 @@
+# Net-Kafka Configuration File
+# Network-Contextualized Bayesian Optimization for Apache Kafka
+
+# Kafka connection settings
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic: "iot-data"
+  group_id: "net-kafka-consumer"
+
+# Telemetry monitoring settings
+telemetry:
+  bootstrap_servers: "localhost:9092"
+  topic: "iot-data"
+  ping_host: "8.8.8.8"  # Host for RTT measurement
+  monitor_interval: 5   # Background monitoring interval (seconds)
+
+# LSTM Predictor settings
+lstm:
+  sequence_length: 20      # Historical window size
+  prediction_horizon: 5    # Steps ahead to predict
+  learning_rate: 0.001     # Adam optimizer learning rate
+  hidden_size: 64          # LSTM hidden units
+  num_layers: 2            # Number of LSTM layers
+
+# Bayesian Optimizer settings
+optimizer:
+  # Cost function weights (Eq. 3 in paper)
+  alpha: 0.4   # Lag weight
+  beta: 0.3    # Energy weight
+  gamma: 0.3   # Throughput weight
+  
+  # UCB exploration parameter (Eq. 5)
+  kappa: 2.0
+  
+  # Parameter bounds for optimization
+  bounds:
+    batch_size: [8192, 131072]        # 8KB to 128KB
+    linger_ms: [0, 100]               # 0 to 100ms
+    compression: [0, 3]               # 0=none, 1=gzip, 2=snappy, 3=lz4
+    fetch_min_bytes: [1024, 1048576]  # 1KB to 1MB
+    fetch_max_wait_ms: [100, 1000]    # 100ms to 1s
+
+# Workload characteristics
+workload:
+  avg_message_size: 1024  # Average message size in bytes
+  expected_rate: 1000     # Expected message rate (msg/s)
+
+# Control loop settings
+control_loop:
+  interval: 30            # Main control loop interval (seconds)
+  observation_window: 10  # Time to observe new config performance (seconds)
+
+# Logging settings
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "logs/net_kafka.log"
